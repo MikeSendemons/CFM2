@@ -316,3 +316,95 @@ def plot_mesh(nodes, elements, tip_id=None, a=None, y_crack=None,
     ax.legend(loc='upper right', fontsize=7, framealpha=0.8)
     fig.tight_layout()
     return fig
+
+
+# ======================================================================
+# Displacement field recovery and visualisation
+# ======================================================================
+
+def recover_displacements(nodes, u):
+    """Extract nodal displacement components from the global solution vector.
+
+    The global vector *u* is stored in interleaved DOF order:
+    [u_x0, u_y0, u_x1, u_y1, ...].
+
+    Parameters
+    ----------
+    nodes : (n_nodes, 2) array
+    u : (2*n_nodes,) array — global displacement solution
+
+    Returns
+    -------
+    disp : (n_nodes, 3) array — columns are [u_x, u_y, |u|]
+    """
+    u_x = u[0::2]
+    u_y = u[1::2]
+    u_mag = np.sqrt(u_x**2 + u_y**2)
+    return np.column_stack((u_x, u_y, u_mag))
+
+
+def plot_displacement_overview(nodes, elements, u,
+                                crack_line=None, tip_id=None,
+                                n_contours=14, title=''):
+    """1x3 panel overview: u_x, u_y, displacement magnitude |u|.
+
+    Each panel uses filled contours with overlaid black contour lines,
+    matching the visual style of ``plot_stress_overview``.  Colour limits
+    are clipped to the [2nd, 98th] percentile to avoid the near-tip
+    displacement gradient washing out the far-field colour range.
+
+    Parameters
+    ----------
+    nodes : (n_nodes, 2) array
+    elements : (n_elem, 8) array
+    u : (2*n_nodes,) array — global displacement
+    crack_line : ((x0,y0),(x1,y1)) or None
+    tip_id : int or None
+    n_contours : int — filled-contour bands per panel (default 14)
+    title : str — figure suptitle (empty -> no suptitle)
+
+    Returns
+    -------
+    fig : matplotlib.figure.Figure
+    """
+    disp = recover_displacements(nodes, u)
+    panels = [
+        (disp[:, 0], r'$u_x$ [m]',     _CMAP_DIV, True),
+        (disp[:, 1], r'$u_y$ [m]',     _CMAP_DIV, True),
+        (disp[:, 2], r'$|u|$ [m]',     _CMAP_SEQ, False),
+    ]
+
+    fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.2))
+    tri = q8_triangulation(nodes, elements)
+
+    for ax, (val, label, cmap, sym) in zip(axes.flat, panels):
+        levels = _contour_levels(val, n_contours, sym)
+        line_levels = levels[1:-1:2]
+
+        tcf = ax.tricontourf(tri, val, levels=levels, cmap=cmap, extend='both')
+        tc = ax.tricontour(tri, val, levels=line_levels,
+                           colors='k', linewidths=0.4, alpha=0.55)
+
+        cbar = fig.colorbar(tcf, ax=ax, shrink=0.88)
+        cbar.set_label(label, fontsize=8)
+        cbar.locator = plt.MaxNLocator(nbins=5)
+        cbar.update_ticks()
+
+        if crack_line is not None:
+            (x0, y0), (x1, y1) = crack_line
+            ax.plot([x0, x1], [y0, y1], 'w--', lw=1.2, alpha=0.85)
+        if tip_id is not None:
+            ax.plot(nodes[tip_id, 0], nodes[tip_id, 1], 'w*',
+                    markersize=8, markeredgecolor='k', markeredgewidth=0.5,
+                    zorder=5)
+
+        ax.set_aspect('equal')
+        ax.set_xlabel('x [m]', fontsize=8)
+        ax.set_ylabel('y [m]', fontsize=8)
+        ax.set_title(label, fontsize=9)
+        ax.tick_params(labelsize=7)
+
+    if title:
+        fig.suptitle(title, fontsize=11, y=1.02)
+    fig.tight_layout()
+    return fig

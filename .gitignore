@@ -14,8 +14,13 @@ ref_figure/
 # Teaching guidance document
 guidence.md
 
-# Generated images and plots
+# Generated images and plots (FEM output)
 *.png
+*_disp*.png
+stress_*.png
+mesh*.png
+sigma_*.png
+von_mises*.png
 
 # Generated data tables
 *.csv

@@ -9,8 +9,11 @@ from edge_crack_fem.mesh import generate_sent_mesh, mesh_quality
 from edge_crack_fem.material import C_matrix, Eprime
 from edge_crack_fem.assembly import assemble_K, top_traction, apply_fixed_bottom
 from edge_crack_fem.solver import solve
-from edge_crack_fem.postprocess import (recover_stresses, plot_field, plot_mesh,
-                                        plot_stress_overview, von_mises_stress)
+from edge_crack_fem.postprocess import (recover_stresses, recover_displacements,
+                                        plot_field, plot_mesh,
+                                        plot_stress_overview,
+                                        plot_displacement_overview,
+                                        von_mises_stress)
 from edge_crack_fem.fracture import (interaction_integral,
                                      K_by_cod_extrapolation,
                                      build_q_ring)
@@ -33,7 +36,7 @@ def solve_sent(W=0.1, a=0.03, H=None, beta_deg=0.0,
                E=200e9, nu=0.3, sigma=1e6, t=1.0, plane='stress',
                r1=None, n_sectors=24, growth=1.35, n_transition=3,
                face_bias=0.5, ngp=3,
-               q_rings=((0.35, 0.85),), save_plots=False, tag='',
+               q_rings=((0.35, 0.85),), save_plots=True, tag='',
                verbose=True):
     """Run one SENT analysis and extract K_I, K_II.
 
@@ -130,6 +133,15 @@ def solve_sent(W=0.1, a=0.03, H=None, beta_deg=0.0,
                          r'von Mises [Pa]', symmetric=False,
                          crack_line=crack_ln, tip_id=tip_id)
         fig.savefig(f'von_mises{tag}.png', dpi=150, bbox_inches='tight')
+        plt.close(fig)
+
+        # ---- displacement overview (u_x, u_y, |u|) ------------------------
+        fig = plot_displacement_overview(nodes, elements, u,
+                                          crack_line=crack_ln,
+                                          tip_id=tip_id,
+                                          title=panel_title)
+        fig.savefig(f'displacement_overview{tag}.png', dpi=150,
+                    bbox_inches='tight')
         plt.close(fig)
 
     return {
