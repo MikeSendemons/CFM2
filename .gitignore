@@ -1,0 +1,21 @@
+# Python bytecode cache
+__pycache__/
+*.pyc
+
+# Claude configuration
+.claude/
+
+# Claude suggestions
+claude_suggest/
+
+# Reference figures
+ref_figure/
+
+# Teaching guidance document
+guidence.md
+
+# Generated images and plots
+*.png
+
+# Generated data tables
+*.csv
