@@ -4,6 +4,7 @@ __pycache__/
 
 # Claude configuration
 .claude/
+.reasonix/
 
 # Claude suggestions
 claude_suggest/
