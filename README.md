@@ -72,7 +72,9 @@ python run.py --height-factor 3    # 高板 H=3W（手册几何）
 python run.py --help               # 全部选项
 ```
 
-输出：`mesh.png`（网格）、`sigma_yy.png`（应力云图）、终端 SIF 报告；
+输出：`mesh.png`（网格）、`stress_overview.png`（四面板应力总览：σ_xx, σ_yy, σ_xy, von Mises）、
+`sigma_yy.png`（σ_yy 单图 + 等值线）、`von_mises.png`、`displacement_overview.png`
+（三面板位移总览：u_x, u_y, |u|）、终端 SIF 报告；
 扫描模式额外输出 `K_vs_beta.csv` 与 `K_vs_beta.png`。
 
 ---
